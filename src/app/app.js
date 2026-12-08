@@ -458,13 +458,13 @@
     render: function () {
       var w = D.workforce, u = w.unique;
       var kpis = '<div class="kpis">' +
-        '<div class="kpi"><div class="kpi-value">127</div><div class="kpi-label">Paediatricians</div><div class="kpi-detail">96 resident at one or more hospitals</div><div class="kpi-ref">Report Table 3.1 (unique doctors)</div></div>' +
-        '<div class="kpi"><div class="kpi-value">15</div><div class="kpi-label">Paediatric surgeons</div><div class="kpi-detail">5 resident; listed at 11 of 29 hospitals</div><div class="kpi-ref">Report Table 3.1</div></div>' +
-        '<div class="kpi teal"><div class="kpi-value">38</div><div class="kpi-label">Subspecialists</div><div class="kpi-detail">30% of paediatricians, in 12 subspecialties</div><div class="kpi-ref">Report Table 3.2</div></div>' +
-        '<div class="kpi amber"><div class="kpi-value">4</div><div class="kpi-label">Subspecialties resting on one person</div><div class="kpi-detail">Intensive care, nephrology, dermatology, gastroenterology</div><div class="kpi-ref">Report §3.1</div></div>' +
+        '<div class="kpi"><div class="kpi-value">137</div><div class="kpi-label">Unique paediatricians</div><div class="kpi-detail">98 resident at one or more hospitals; 10 pending confirmation</div><div class="kpi-ref">Report Table 3.1 (deduplicated)</div></div>' +
+        '<div class="kpi"><div class="kpi-value">17</div><div class="kpi-label">Unique paediatric surgeons</div><div class="kpi-detail">5 resident; listed at 15 of 29 hospitals; 2 pending</div><div class="kpi-ref">Report Table 3.1</div></div>' +
+        '<div class="kpi teal"><div class="kpi-value">42</div><div class="kpi-label">Subspecialists</div><div class="kpi-detail">31% of unique paediatricians, in 12 subspecialties</div><div class="kpi-ref">Report Table 3.2</div></div>' +
+        '<div class="kpi amber"><div class="kpi-value">3</div><div class="kpi-label">Subspecialties resting on one person</div><div class="kpi-detail">Intensive care, nephrology, gastroenterology (dermatology if Klang addition not confirmed)</div><div class="kpi-ref">Report §3.1</div></div>' +
         '</div>';
       var uniq = card('Unique doctors by appointment type', 'Each doctor counted once; resident anywhere counts as resident',
-        rsvChart([{ label: 'Paediatricians', r: u.paeds.r, s: u.paeds.s, v: u.paeds.v }, { label: 'Paediatric surgeons', r: u.surgeons.r, s: u.surgeons.s, v: u.surgeons.v }], { unit: 'unique doctors', aria: 'Unique doctors by appointment type', max: 127 }) +
+        rsvChart([{ label: 'Paediatricians', r: u.paeds.r, s: u.paeds.s, v: u.paeds.v }, { label: 'Paediatric surgeons', r: u.surgeons.r, s: u.surgeons.s, v: u.surgeons.v }], { unit: 'unique doctors', aria: 'Unique doctors by appointment type', max: 137 }) +
         '<p class="chart-note">' + esc(w.appointmentsText) + '</p>' +
         details('Workforce summary table (Table 3.1)', staticTable(['Measure', 'Paediatricians', 'Paediatric surgeons'], w.summary, { caption: 'Paediatric workforce summary (unique doctors)' }) + '<p class="chart-note">' + esc(w.summaryNote) + '</p>'));
       var subs = w.subspecialties.map(function (s) {
@@ -473,10 +473,10 @@
       });
       var subCard = card('Declared paediatric subspecialties', 'Unique doctors by subspecialty and appointment type (Table 3.2); hospitals listed under each bar',
         rsvChart(subs, { unit: 'doctors', aria: 'Declared paediatric subspecialties', max: 11 }) +
-        '<p class="chart-note">Total: 38 subspecialists — 28 resident, 7 sessional, 3 visiting. “Single practitioner” and “One resident” are the report’s descriptions, not performance ratings.</p>' +
+        '<p class="chart-note">Total: 42 subspecialists — 29 resident, 10 sessional, 3 visiting. “Single practitioner” and “One resident” are the report’s descriptions, not performance ratings.</p>' +
         labelled('interp', ul(w.subspecialtyInterpretation)) + source('Report Table 3.2 and §3.1.'));
       var training = this.training();
-      return pageHead('Workforce and capabilities', 'Paediatric workforce and subspecialty expertise', 'Directory as at 27 July 2026 with hospital verification to October 2026. Unique doctors are counted once; appointments count each doctor–hospital pairing.') +
+      return pageHead('Workforce and capabilities', 'Paediatric workforce and subspecialty expertise', 'Hospital-verified roster (Oct 2026) reconciled with the Consultant Database (28 Oct 2026). Unique doctors are counted once; appointments count each doctor–hospital pairing.') +
         jump('workforce', [['wf-profile', 'Network profile'], ['wf-regions', 'By region'], ['wf-subs', 'Subspecialties'], ['wf-states', 'By state and child population'], ['wf-nursing', 'Nursing'], ['wf-training', 'Training and academic']]) +
         filterBar(this.filters) +
         section('wf-profile', 'Network-wide profile', 'people', kpis + '<div style="height:16px"></div>' + uniq) +
@@ -496,7 +496,7 @@
           regs.map(function (r) {
             return '<div class="bar-row" role="listitem"><div class="bar-label">' + esc(r.name) + '<span class="sub">' + r.hospitals + ' hospitals</span></div><div class="bar-track bare" aria-hidden="true" data-tip="' + esc(r.name + ': ' + r.paeds + ' paediatricians, of whom ' + r.subspecialists + ' declare a subspecialty; ' + r.surgeons + ' paediatric surgeons') + '"><div class="bar-seg" style="width:calc(' + (r.subspecialists / maxP * 100) + '% - 1px);background:var(--c-sub)"></div><div class="bar-seg" style="width:calc(' + ((r.paeds - r.subspecialists) / maxP * 100) + '% - 1px);background:#c9d6e2"></div></div><div class="bar-value">' + r.paeds + ' <span class="muted small">(' + r.subspecialists + ' sub.)</span></div></div>';
           }).join('') + '</div>';
-        var apptChart = rsvChart(regs.map(function (r) { return { label: r.name, r: r.r, s: r.s, v: r.v }; }), { unit: 'paediatrician appointments', aria: 'Paediatrician appointments by region', max: 59 });
+        var apptChart = rsvChart(regs.map(function (r) { return { label: r.name, r: r.r, s: r.s, v: r.v }; }), { unit: 'paediatrician appointments', aria: 'Paediatrician appointments by region', max: 63 });
         var tbl = table('regions', [
           { key: 'name', label: 'Region' },
           { key: 'hospitals', label: 'Hospitals', cls: 'num' },
@@ -507,10 +507,10 @@
           { key: 'returns', label: 'Service returns', cls: 'num' }
         ], function () { return D.regions.filter(function (r) { return regionMatch(r.name); }); }, {
           caption: 'Paediatric workforce by region (Table 3.3)',
-          foot: function () { var t = D.regionTotals; return S.regions.length ? '' : '<tr><th scope="row" class="row-head">Network</th><td class="num">' + t.hospitals + '</td><td class="num">' + t.paeds + '</td><td class="num">' + t.r + ' / ' + t.s + ' / ' + t.v + '</td><td class="num">' + t.subspecialists + '</td><td class="num">' + t.surgeons + '</td><td class="num">' + t.returns + '</td></tr>'; }
+          foot: function () { var t = D.regionTotals; return S.regions.length ? '' : '<tr><th scope="row" class="row-head">Sum of regions</th><td class="num">' + t.hospitals + '</td><td class="num">' + t.sumPaeds + '</td><td class="num">' + t.r + ' / ' + t.s + ' / ' + t.v + '</td><td class="num">' + t.sumSubspecialists + '</td><td class="num">' + t.sumSurgeons + '</td><td class="num">' + t.returns + '</td></tr><tr><th scope="row" class="row-head">Network (unique doctors)</th><td class="num">' + t.hospitals + '</td><td class="num">' + t.paeds + '</td><td class="num">' + t.r + ' / ' + t.s + ' / ' + t.v + '</td><td class="num">' + t.subspecialists + '</td><td class="num">' + t.surgeons + '</td><td class="num">' + t.returns + '</td></tr>'; }
         });
-        regionBlock = '<div class="grid g-2">' + card('Paediatricians and subspecialists by region', 'Unique doctors', subChart + source('Report Table 3.3.')) +
-          card('Paediatrician appointments by region', 'Resident / sessional / visiting appointments (133 in total)', apptChart + source('Report Table 3.3.')) + '</div>' +
+        regionBlock = '<div class="grid g-2">' + card('Paediatricians and subspecialists by region', 'Hospital-level headcount (a doctor counts in each region where they practise)', subChart + source('Report Table 3.3.')) +
+          card('Paediatrician appointments by region', 'Resident / sessional / visiting appointments (146 in total)', apptChart + source('Report Table 3.3.')) + '</div>' +
           '<div style="height:16px"></div>' + tbl + '<p class="chart-note">' + esc(D.regionNote) + '</p>' +
           '<div class="grid g-2" style="margin-top:16px">' + card(null, null, labelled('finding', ul(w.regionFindings))) + card(null, null, labelled('interp', p(w.regionInterpretation))) + '</div>';
       }
@@ -1055,7 +1055,7 @@
 
   function buildNav() {
     $('#nav').innerHTML = VIEWS.map(function (v) { return '<li><a href="#/' + v.id + '" data-view="' + v.id + '">' + icon(v.icon) + '<span>' + esc(v.label) + '</span></a></li>'; }).join('');
-    $('#brand-sub').textContent = D.meta.reportingShort + ' · Directory as at 27 July 2026';
+    $('#brand-sub').textContent = D.meta.reportingShort + ' · Master workforce dataset';
     $('#sidebar-foot').innerHTML = '<strong>' + esc(D.meta.reportTitle) + '</strong><br>' + esc(D.meta.reportingShort) + '. Draft for validation — figures marked “to validate” need confirmation before circulation.';
   }
 

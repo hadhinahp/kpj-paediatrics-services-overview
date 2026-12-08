@@ -42,12 +42,13 @@ export function checkData(D) {
   }
   for (const h of H) eq(`${h.short}: R+S+V = total`, h.paeds[1] + h.paeds[2] + h.paeds[3], h.paeds[0]);
   const T = D.regionTotals;
-  eq('Region paediatricians sum', D.regions.reduce((a, r) => a + r.paeds, 0), T.paeds);
-  eq('Region subspecialists sum', D.regions.reduce((a, r) => a + r.subspecialists, 0), T.subspecialists);
-  eq('Region surgeons sum', D.regions.reduce((a, r) => a + r.surgeons, 0), T.surgeons);
-  eq('Paediatrician appointments (133)', H.reduce((a, h) => a + h.paeds[0], 0), 133);
-  eq('All appointments (150)', H.reduce((a, h) => a + h.paeds[0] + h.surgeons, 0), 150);
-  eq('Hospitals with a paediatric surgeon (11)', H.filter((h) => h.surgeons > 0).length, 11);
+  eq('Region paediatricians sum (hospital-level, 138)', D.regions.reduce((a, r) => a + r.paeds, 0), T.sumPaeds);
+  eq('Network unique paediatricians (137)', T.paeds, 137);
+  eq('Region subspecialists sum (hospital-level, 43)', D.regions.reduce((a, r) => a + r.subspecialists, 0), T.sumSubspecialists);
+  eq('Region surgeons sum', D.regions.reduce((a, r) => a + r.surgeons, 0), T.sumSurgeons);
+  eq('Paediatrician appointments (146)', H.reduce((a, h) => a + h.paeds[0], 0), 146);
+  eq('All appointments (167)', H.reduce((a, h) => a + h.paeds[0] + h.surgeons, 0), 167);
+  eq('Hospitals with a paediatric surgeon (15)', H.filter((h) => h.surgeons > 0).length, 15);
   eq('Returns: full (26)', H.filter((h) => h.ret === 'full').length, 26);
   eq('Returns: partial (2)', H.filter((h) => h.ret === 'partial').length, 2);
   eq('Returns: none (1)', H.filter((h) => h.ret === 'none').length, 1);
@@ -122,28 +123,28 @@ export function checkData(D) {
 
   // Subspecialties
   const subs = D.workforce.subspecialties;
-  eq('Subspecialists total (38)', subs.reduce((a, s) => a + s.total, 0), 38);
-  eq('Subspecialists resident (28)', subs.reduce((a, s) => a + s.r, 0), 28);
-  eq('Subspecialists sessional (7)', subs.reduce((a, s) => a + s.s, 0), 7);
+  eq('Subspecialists total (42)', subs.reduce((a, s) => a + s.total, 0), 42);
+  eq('Subspecialists resident (29)', subs.reduce((a, s) => a + s.r, 0), 29);
+  eq('Subspecialists sessional (10)', subs.reduce((a, s) => a + s.s, 0), 10);
   eq('Subspecialists visiting (3)', subs.reduce((a, s) => a + s.v, 0), 3);
   for (const s of subs) eq(`${s.name}: R+S+V = total`, s.r + s.s + s.v, s.total);
-  eq('Single-practitioner subspecialties (4)', subs.filter((s) => s.single).length, 4);
+  eq('Single-practitioner subspecialties (3)', subs.filter((s) => s.single).length, 3);
   const u = D.workforce.unique;
-  eq('Unique paediatricians (127)', u.paeds.r + u.paeds.s + u.paeds.v, 127);
-  eq('Unique paediatric surgeons (15)', u.surgeons.r + u.surgeons.s + u.surgeons.v, 15);
+  eq('Unique paediatricians (137)', u.paeds.r + u.paeds.s + u.paeds.v, 137);
+  eq('Unique paediatric surgeons (17)', u.surgeons.r + u.surgeons.s + u.surgeons.v, 17);
 
   // States
   const st = D.workforce.states.filter((s) => !s.noKpj);
-  eq('State specialist totals (146 incl. 4 shared)', st.reduce((a, s) => a + s.total, 0), 146);
-  eq('State appointments (150)', st.reduce((a, s) => a + s.appts, 0), 150);
+  eq('State specialist totals (159 incl. 5 doctors in two states)', st.reduce((a, s) => a + s.total, 0), 159);
+  eq('State appointments (167)', st.reduce((a, s) => a + s.appts, 0), 167);
   eq('State hospitals (29)', st.reduce((a, s) => a + s.hosp, 0), 29);
-  eq('State subspecialists (38 + 3 shared subspecialists)', st.reduce((a, s) => a + s.sub, 0), 41);
+  eq('State subspecialists (42 unique + 4 in two states)', st.reduce((a, s) => a + s.sub, 0), 46);
   for (const s of st) {
     eq(`${s.state}: paeds + surgeons = total`, s.paeds + s.surg, s.total);
     eq(`${s.state}: R+S+V = total`, s.r + s.s + s.v, s.total);
     // population is shown rounded to the nearest thousand, so allow a small tolerance
     eq(`${s.state}: per million within ±0.3`, Math.abs((s.total / s.children) * 1000 - s.perMillion) <= 0.3, true);
-    const rate = (142 / 9769) * 1000;
+    const rate = (154 / 9769) * 1000;
     const idx = ((s.total / s.children) * 1000 / rate) * 100;
     eq(`${s.state}: index within ±1`, Math.abs(Math.round(idx) - s.index) <= 1, true);
   }
@@ -152,8 +153,10 @@ export function checkData(D) {
   const noKpj = D.workforce.states.filter((s) => s.noKpj).reduce((a, s) => a + s.children, 0);
   eq('Children in states without KPJ (about 1.48m)', Math.abs(noKpj - 1480) <= 10, true);
   eq('Share of children without KPJ (15%)', Math.round((noKpj / 9769) * 100), 15);
-  const kv = ((59 / (1931 + 483)) * 1000) / ((142 / 9769) * 1000) * 100;
-  eq('Klang Valley index (168)', Math.floor(kv), 168);
+  const kv = ((63 / (1931 + 483)) * 1000) / ((154 / 9769) * 1000) * 100;
+  eq('Klang Valley index (166)', Math.round(kv), 166);
+  eq('Unique doctors = paediatricians + surgeons (154)', D.workforce.statesNetwork.total, D.workforce.statesNetwork.paeds + D.workforce.statesNetwork.surg);
+  eq('Network unique doctors (154)', D.workforce.statesNetwork.total, 154);
 
   // Online cross-check (Table C.2)
   const oc = D.sources.crossCheckTotals;
@@ -163,7 +166,7 @@ export function checkData(D) {
   eq('Cross-check: online only (4)', H.reduce((a, h) => a + h.online[3], 0), oc.onlineOnly);
   for (const h of H) eq(`${h.short}: cross-check confirmed + not found = appointments`, h.online[1] + h.online[2], h.online[0]);
 
-  eq('Validation log items (20)', D.sources.validation.length, 20);
+  eq('Validation log items (22)', D.sources.validation.length, 22);
   eq('Priorities (8)', D.priorities.items.length, 8);
   eq('Gaps (8)', D.findings.gaps.length, 8);
   return results;
